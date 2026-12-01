@@ -16,7 +16,7 @@ import yaml as pyyaml
 import annotatedyaml as yaml_util
 from annotatedyaml import YAMLException
 from annotatedyaml import loader as yaml_loader
-from tests.common import YAML_CONFIG_FILE
+from tests.common import YAML_CONFIG_FILE, patch_yaml_files
 
 
 def _get_annotation(item: Any) -> tuple[str, int | str] | None:
@@ -76,6 +76,19 @@ def test_simple_dict() -> None:
     with io.StringIO(conf) as file:
         doc = yaml_loader.parse_yaml(file)
     assert doc["key"] == "value"
+
+
+@pytest.mark.parametrize(
+    ("mocked_path", "requested_path"),
+    [
+        ("/test/file.yaml", r"\test\file.yaml"),
+        (r"\test\file.yaml", "/test/file.yaml"),
+    ],
+)
+def test_mocked_yaml_path_separators(mocked_path: str, requested_path: str) -> None:
+    """Test mocked YAML paths match equivalent separator styles."""
+    with patch_yaml_files({mocked_path: "value"}):
+        assert yaml_loader.load_yaml(requested_path) == "value"
 
 
 @pytest.mark.parametrize("mock_yaml", ["message:\n  {{ states.state }}"])
