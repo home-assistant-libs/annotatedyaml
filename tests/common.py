@@ -23,6 +23,9 @@ def patch_yaml_files(files_dict, endswith=True) -> Any:
     # match using endswith, start search with longest string
     matchlist = sorted(files_dict.keys(), key=len) if endswith else []
 
+    def normalize_path(fname: str | pathlib.PurePath) -> str:
+        return str(fname).replace("\\", "/")
+
     def mock_open_f(fname: str | pathlib.Path, **_: Any) -> StringIO:
         """Mock open() in the yaml module, used by load_yaml."""
         # Return the mocked file on full match
@@ -35,9 +38,17 @@ def patch_yaml_files(files_dict, endswith=True) -> Any:
             res.name = fname
             return res
 
+        normalized_fname = normalize_path(fname)
+        for path, contents in files_dict.items():
+            if normalized_fname == normalize_path(path):
+                _LOGGER.debug("patch_yaml_files match %s", fname)
+                res = StringIO(contents)
+                res.name = fname
+                return res
+
         # Match using endswith
         for ends in matchlist:
-            if fname.endswith(ends):
+            if normalized_fname.endswith(normalize_path(ends)):
                 _LOGGER.debug("patch_yaml_files end match %s: %s", ends, fname)
                 res = StringIO(files_dict[ends])
                 res.name = fname
