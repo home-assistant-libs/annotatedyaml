@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.3 (2026-12-30)
+
+### Bug fixes
+
+- Include the yaml input name in duplicate-key warnings ([`70647ba`](https://github.com/home-assistant-libs/annotatedyaml/commit/70647ba1eade4b52c236039508d06d6341da2853))
+
+### Documentation
+
+- Add the open home foundation ai policy ([`f26da46`](https://github.com/home-assistant-libs/annotatedyaml/commit/f26da4675428c7a9f1bc95e2048198eb16e7cb07))
+
 ## v1.0.2 (2025-10-04)
 
 ### Bug fixes
